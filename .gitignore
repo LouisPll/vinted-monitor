@@ -1,0 +1,23 @@
+# Configuration et données personnelles
+.env
+config.toml
+seen_items.json
+*.tmp
+
+# Environnements virtuels
+venv/
+.venv/
+
+# Cache Python et outils
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Fichiers système macOS
+.DS_Store
+**/.DS_Store

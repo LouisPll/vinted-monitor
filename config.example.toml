@@ -1,0 +1,59 @@
+# Configuration du moniteur Vinted
+#
+# Copier ce fichier en config.toml puis l'adapter :
+#     cp config.example.toml config.toml
+#
+# Les URLs des webhooks Discord ne sont jamais écrites ici : on indique seulement
+# le NOM de la variable d'environnement qui les contient (voir .env.example).
+
+# ---------------------------------------------------------------------------
+# Paramètres généraux (section optionnelle : chaque clé a une valeur par défaut)
+# ---------------------------------------------------------------------------
+[settings]
+run_time_minutes = 3              # Durée d'une session de surveillance
+delay_between_cycles = 10         # Pause (s) entre deux tours complets
+cycle_jitter = 3                  # Variance aléatoire (±s) ajoutée à cette pause
+max_concurrent_requests = 3       # Requêtes Vinted simultanées au maximum
+cold_start_limit = 5              # Annonces envoyées par canal au premier lancement
+status_webhook_env = "WEBHOOK_STATUT"   # Webhook du salon de statut (démarrage / arrêt)
+
+# ---------------------------------------------------------------------------
+# Canaux surveillés : une recherche Vinted = un salon Discord
+# ---------------------------------------------------------------------------
+# Champs disponibles :
+#   name          (obligatoire) Nom affiché dans les logs
+#   search_text   (obligatoire) Texte recherché sur Vinted
+#   size_ids      (optionnel)   Identifiants de tailles Vinted
+#   status_ids    (optionnel)   Identifiants d'état
+#   price_to      (optionnel)   Prix maximum en euros
+#   webhook_env   (optionnel)   Variable d'environnement contenant l'URL du webhook
+#
+# Identifiants utiles :
+#   Tailles hauts : 207 = S, 208 = M, 209 = L
+#   Pointures     : 784 à 790
+#   États         : 6 = neuf avec étiquette, 1 = neuf sans étiquette,
+#                   2 = très bon état, 3 = bon état
+#
+# Astuce : pour trouver d'autres identifiants, appliquer les filtres voulus sur
+# vinted.fr puis lire les paramètres size_ids[] et status_ids[] dans l'URL.
+
+[[channels]]
+name = "Sneakers Nike"
+search_text = "nike air max"
+size_ids = [784, 785, 786]
+status_ids = [6, 1, 2]
+price_to = 80
+webhook_env = "WEBHOOK_SNEAKERS"
+
+[[channels]]
+name = "Jean Levi's 501"
+search_text = "levis 501"
+price_to = 40
+webhook_env = "WEBHOOK_LEVIS"
+
+[[channels]]
+name = "Veste Carhartt"
+search_text = "carhartt detroit"
+size_ids = [208, 209]
+status_ids = [6, 1, 2, 3]
+webhook_env = "WEBHOOK_CARHARTT"
