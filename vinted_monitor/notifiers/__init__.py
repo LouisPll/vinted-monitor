@@ -1,4 +1,4 @@
-from vinted_monitor.notifiers.base import Notifier
+from vinted_monitor.notifiers.base import BatchNotifier, Notifier, SessionSummary
 from vinted_monitor.notifiers.discord import DiscordNotifier
 
-__all__ = ["DiscordNotifier", "Notifier"]
+__all__ = ["BatchNotifier", "DiscordNotifier", "Notifier", "SessionSummary"]

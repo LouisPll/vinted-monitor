@@ -10,11 +10,11 @@
 # Paramètres généraux (section optionnelle : chaque clé a une valeur par défaut)
 # ---------------------------------------------------------------------------
 [settings]
-run_time_minutes = 3              # Durée d'une session de surveillance
+run_time_minutes = 3              # Durée (min) d'une session de surveillance, 0 pour tourner sans limite
 delay_between_cycles = 10         # Pause (s) entre deux tours complets
 cycle_jitter = 3                  # Variance aléatoire (±s) ajoutée à cette pause
 max_concurrent_requests = 3       # Requêtes Vinted simultanées au maximum
-cold_start_limit = 5              # Annonces envoyées par canal au premier lancement
+cold_start_limit = 5              # Annonces envoyées au premier passage d'un canal nouveau ou modifié
 status_webhook_env = "WEBHOOK_STATUT"   # Webhook du salon de statut (démarrage / arrêt)
 
 # ---------------------------------------------------------------------------
@@ -23,37 +23,48 @@ status_webhook_env = "WEBHOOK_STATUT"   # Webhook du salon de statut (démarrage
 # Champs disponibles :
 #   name          (obligatoire) Nom affiché dans les logs
 #   search_text   (obligatoire) Texte recherché sur Vinted
-#   size_ids      (optionnel)   Identifiants de tailles Vinted
-#   status_ids    (optionnel)   Identifiants d'état
-#   price_to      (optionnel)   Prix maximum en euros
+#   price_to      (optionnel)   Prix maximum en euros (filtré par Vinted, puis revérifié par le bot)
+#   price_from    (optionnel)   Prix minimum en euros (revérifié par le bot)
+#   sizes         (optionnel)   Tailles acceptées, écrites comme dans le champ « Taille »
+#                               des messages du bot : "M", "42", "EU 36"
+#   statuses      (optionnel)   États acceptés : "Neuf avec étiquette", "Neuf sans étiquette",
+#                               "Très bon état", "Bon état", "Satisfaisant"
+#   exclude_words (optionnel)   Mots qui écartent une annonce s'ils sont dans son titre
+#                               (mots entiers, majuscules ignorées)
+#   exclude_sellers (optionnel) Vendeurs écartés, par pseudo (majuscules ignorées) ou par
+#                               identifiant, le nombre de l'adresse de leur profil :
+#                               vinted.fr/member/33207715-pseudo -> "33207715"
 #   webhook_env   (optionnel)   Variable d'environnement contenant l'URL du webhook
 #
-# Identifiants utiles :
-#   Tailles hauts : 207 = S, 208 = M, 209 = L
-#   Pointures     : 784 à 790
-#   États         : 6 = neuf avec étiquette, 1 = neuf sans étiquette,
-#                   2 = très bon état, 3 = bon état
+# sizes et statuses sont vérifiés par le bot sur chaque annonce reçue, sans tenir
+# compte des majuscules ni des accents. Une annonce sans taille ou sans état
+# lisible est gardée.
 #
-# Astuce : pour trouver d'autres identifiants, appliquer les filtres voulus sur
-# vinted.fr puis lire les paramètres size_ids[] et status_ids[] dans l'URL.
+# size_ids et status_ids sont encore acceptés, mais l'API de Vinted les ignore
+# (constaté le 19/12/2026) : le bot le signale au démarrage. brand_ids, catalog_ids
+# et color_ids (marque, catégorie, couleur) n'ont pas été vérifiés et peuvent être
+# ignorés de la même façon. Leurs identifiants se lisent dans l'URL de vinted.fr
+# après avoir appliqué les filtres voulus : brand_ids[], color_ids[], et catalog[]
+# pour les catégories.
 
 [[channels]]
 name = "Sneakers Nike"
 search_text = "nike air max"
-size_ids = [784, 785, 786]
-status_ids = [6, 1, 2]
 price_to = 80
+sizes = ["42", "43"]
+statuses = ["Neuf avec étiquette", "Neuf sans étiquette", "Très bon état"]
 webhook_env = "WEBHOOK_SNEAKERS"
 
 [[channels]]
 name = "Jean Levi's 501"
 search_text = "levis 501"
 price_to = 40
+exclude_words = ["lot", "taché"]
 webhook_env = "WEBHOOK_LEVIS"
 
 [[channels]]
 name = "Veste Carhartt"
 search_text = "carhartt detroit"
-size_ids = [208, 209]
-status_ids = [6, 1, 2, 3]
+sizes = ["M", "L"]
+statuses = ["Neuf avec étiquette", "Neuf sans étiquette", "Très bon état", "Bon état"]
 webhook_env = "WEBHOOK_CARHARTT"

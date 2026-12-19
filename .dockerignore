@@ -1,0 +1,9 @@
+# Tout est exclu du contexte de construction, sauf ce que le Dockerfile copie. Un secret ou une donnée
+# personnelle (.env, config.toml, historique, logs) ne peut donc pas entrer dans l'image par erreur, même
+# s'il est ajouté plus tard ou si une instruction COPY plus large apparaît.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!vinted_monitor
+**/__pycache__

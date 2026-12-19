@@ -2,7 +2,15 @@
 .env
 config.toml
 seen_items.json
+seen_items.channels.json
+seen_items.json.lock
 *.tmp
+*.log
+*.log.[0-9]*
+data/
+
+# Prompts de travail, gardés en local
+docs/prompts/
 
 # Environnements virtuels
 venv/
